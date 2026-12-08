@@ -7,7 +7,7 @@ app = Flask(__name__)
 app.secret_key = 'library_secret_key_2024'
 
 app.config['SQLALCHEMY_DATABASE_URI'] = (
-    'mysql+pymysql://root:@localhost/library_db'
+    'mysql+pymysql://root:your_password@localhost/library_db'
 )
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
