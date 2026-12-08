@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Issued Books – Library MS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Issued <span>Books</span></h1>
+  <a href="{{ url_for('issue_book') }}" class="btn btn-gold">＋ Issue New Book</a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Member</th>
+          <th>Book Title</th>
+          <th>Copy ID</th>
+          <th>Issue Date</th>
+          <th>Due Date</th>
+          <th>Return Date</th>
+          <th>Fine</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for issue in issues.items %}
+        {% set fine = issue.calculate_fine() %}
+        <tr>
+          <td>{{ issue.issue_id }}</td>
+          <td class="td-title">
+            <a href="{{ url_for('member_issues', member_id=issue.member_id) }}"
+               style="color:var(--text-dark);text-decoration:none;">
+              {{ issue.member.name }}
+            </a>
+          </td>
+          <td>{{ issue.copy.title_info.title }}</td>
+          <td>
+            <span style="font-family:monospace;font-size:.85rem;color:var(--mystic3);">
+              #{{ issue.copy_id }}
+            </span>
+          </td>
+          <td>{{ issue.issue_date.strftime('%d %b %Y') }}</td>
+          <td>
+            {% if issue.is_overdue() %}
+              <span style="color:var(--red);font-weight:600;">
+                {{ issue.due_date.strftime('%d %b %Y') }} ⚠
+              </span>
+            {% else %}
+              {{ issue.due_date.strftime('%d %b %Y') }}
+            {% endif %}
+          </td>
+          <td>
+            {% if issue.return_date %}
+              {{ issue.return_date.strftime('%d %b %Y') }}
+            {% else %}
+              <span style="color:#aaa;">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if fine > 0 %}
+              {% if issue.fine_paid %}
+                <span class="badge badge-available">Rs. {{ fine }} Paid</span>
+              {% else %}
+                <span class="badge badge-unavailable">Rs. {{ fine }} Due</span>
+              {% endif %}
+            {% else %}
+              <span style="color:#aaa;">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if issue.status == 'returned' %}
+              <span class="badge badge-available">Returned</span>
+            {% elif issue.is_overdue() %}
+              <span class="badge badge-unavailable">Overdue</span>
+            {% else %}
+              <span class="badge badge-low">Issued</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="actions">
+              {% if issue.status == 'issued' %}
+                <form method="POST" action="{{ url_for('return_book', issue_id=issue.issue_id) }}"
+                      onsubmit="return confirm('Mark Copy #{{ issue.copy_id }} as returned?')">
+                  <button type="submit" class="btn btn-primary btn-sm">Return</button>
+                </form>
+              {% endif %}
+              {% if issue.status == 'returned' and fine > 0 and not issue.fine_paid %}
+                <form method="POST" action="{{ url_for('pay_fine', issue_id=issue.issue_id) }}"
+                      onsubmit="return confirm('Mark fine of Rs. {{ fine }} as paid?')">
+                  <button type="submit" class="btn btn-gold btn-sm">Pay Fine</button>
+                </form>
+              {% endif %}
+              {% if issue.status == 'returned' and (fine == 0 or issue.fine_paid) %}
+                <span style="color:#aaa;font-size:.85rem;">Completed</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="10" style="text-align:center;padding:2rem;color:#aaa;">
+            No books have been issued yet.
+            <a href="{{ url_for('issue_book') }}">Issue the first one →</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if issues.pages > 1 %}
+  <div class="pagination">
+    {% if issues.has_prev %}
+      <a href="{{ url_for('issue_list', page=issues.prev_num) }}">‹ Prev</a>
+    {% endif %}
+    {% for p in issues.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if p %}
+        {% if p == issues.page %}
+          <span class="current">{{ p }}</span>
+        {% else %}
+          <a href="{{ url_for('issue_list', page=p) }}">{{ p }}</a>
+        {% endif %}
+      {% else %}
+        <span>…</span>
+      {% endif %}
+    {% endfor %}
+    {% if issues.has_next %}
+      <a href="{{ url_for('issue_list', page=issues.next_num) }}">Next ›</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

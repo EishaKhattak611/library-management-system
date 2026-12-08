@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Edit Book – LibraCore{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Edit Book</h1>
+    <p class="page-sub">Updating: <strong>{{ book.title }}</strong></p>
+  </div>
+  <a href="{{ url_for('book_list') }}" class="btn btn-ghost">← Back to Books</a>
+</div>
+
+<div class="form-card">
+  <!-- Book ID read-only display -->
+  <div class="edit-id-badge">Book ID: #{{ book.book_id }}</div>
+
+  <form method="POST" action="{{ url_for('edit_book', book_id=book.book_id) }}" id="editForm" novalidate>
+
+    <div class="form-section-title">Book Information</div>
+    <div class="form-grid">
+
+      <div class="form-group form-full">
+        <label class="form-label" for="title">Book Title <span class="required">*</span></label>
+        <input type="text" id="title" name="title" class="form-input"
+               value="{{ book.title }}" required>
+        <span class="field-error" id="err-title"></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="author">Author <span class="required">*</span></label>
+        <input type="text" id="author" name="author" class="form-input"
+               value="{{ book.author }}" required>
+        <span class="field-error" id="err-author"></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="category">Category <span class="required">*</span></label>
+        <input type="text" id="category" name="category" class="form-input"
+               value="{{ book.category }}"
+               list="category-suggestions" required>
+        <datalist id="category-suggestions">
+          <option value="Computer Science">
+          <option value="Software Engineering">
+          <option value="Artificial Intelligence">
+          <option value="Database">
+          <option value="Mathematics">
+          <option value="Fiction">
+          <option value="Non-Fiction">
+          <option value="History">
+          <option value="Science">
+          <option value="Philosophy">
+        </datalist>
+        <span class="field-error" id="err-category"></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">ISBN</label>
+        <input type="text" class="form-input text-mono" value="{{ book.isbn }}" disabled>
+        <span class="field-hint">ISBN cannot be changed after adding</span>
+      </div>
+
+    </div>
+
+    <div class="form-section-title" style="margin-top:2rem">Publication Details</div>
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label class="form-label" for="publisher">Publisher</label>
+        <input type="text" id="publisher" name="publisher" class="form-input"
+               value="{{ book.publisher or '' }}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="year">Publication Year</label>
+        <input type="number" id="year" name="year" class="form-input"
+               value="{{ book.year or '' }}" min="1000" max="2100">
+        <span class="field-error" id="err-year"></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="quantity">Total Quantity <span class="required">*</span></label>
+        <input type="number" id="quantity" name="quantity" class="form-input"
+               value="{{ book.quantity }}" min="1" required>
+        <span class="field-hint">Currently {{ book.available }} of {{ book.quantity }} available</span>
+        <span class="field-error" id="err-quantity"></span>
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('book_list') }}" class="btn btn-ghost">Cancel</a>
+      <button
+        class="btn btn-danger-outline"
+        type="button"
+        onclick="confirmDelete({{ book.book_id }}, '{{ book.title | replace("'", "\\'") }}')">
+        Delete Book
+      </button>
+      <button type="submit" class="btn btn-primary btn-lg">Save Changes</button>
+    </div>
+
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('editForm').addEventListener('submit', function(e) {
+  let valid = true;
+
+  const checks = [
+    { id: 'title',    err: 'err-title',    msg: 'Title is required.' },
+    { id: 'author',   err: 'err-author',   msg: 'Author is required.' },
+    { id: 'category', err: 'err-category', msg: 'Category is required.' },
+  ];
+
+  checks.forEach(c => {
+    const el  = document.getElementById(c.id);
+    const err = document.getElementById(c.err);
+    if (!el.value.trim()) {
+      err.textContent = c.msg;
+      el.classList.add('input-error');
+      valid = false;
+    } else {
+      err.textContent = '';
+      el.classList.remove('input-error');
+    }
+  });
+
+  const qty = document.getElementById('quantity');
+  const qErr = document.getElementById('err-quantity');
+  if (!qty.value || parseInt(qty.value) < 1) {
+    qErr.textContent = 'Quantity must be at least 1.';
+    qty.classList.add('input-error');
+    valid = false;
+  }
+
+  const yr  = document.getElementById('year');
+  const yErr = document.getElementById('err-year');
+  if (yr.value && (parseInt(yr.value) < 1000 || parseInt(yr.value) > 2100)) {
+    yErr.textContent = 'Enter a valid year.';
+    yr.classList.add('input-error');
+    valid = false;
+  }
+
+  if (!valid) e.preventDefault();
+});
+
+document.querySelectorAll('.form-input').forEach(inp => {
+  inp.addEventListener('input', function() {
+    this.classList.remove('input-error');
+    const errEl = document.getElementById('err-' + this.id);
+    if (errEl) errEl.textContent = '';
+  });
+});
+</script>
+{% endblock %}

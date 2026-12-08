@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Add Book – Library MS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Add <span>New Book</span></h1>
+  <a href="{{ url_for('book_list') }}" class="btn btn-outline">← Back to List</a>
+</div>
+
+<div class="card">
+  <form method="POST" action="{{ url_for('add_book') }}">
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <label for="title">Book Title *</label>
+        <input type="text" id="title" name="title" required
+               placeholder="e.g. Introduction to Algorithms"
+               value="{{ form_data.get('title', '') }}">
+      </div>
+
+      <div class="form-group">
+        <label for="author">Author *</label>
+        <input type="text" id="author" name="author" required
+               placeholder="e.g. Thomas H. Cormen"
+               value="{{ form_data.get('author', '') }}">
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category *</label>
+        <input type="text" id="category" name="category" required
+               placeholder="e.g. Computer Science"
+               value="{{ form_data.get('category', '') }}">
+      </div>
+
+      <div class="form-group">
+        <label for="isbn">ISBN *</label>
+        <input type="text" id="isbn" name="isbn" required
+               placeholder="e.g. 978-0-262-03384-8"
+               value="{{ form_data.get('isbn', '') }}">
+      </div>
+
+      <div class="form-group">
+        <label for="publisher">Publisher</label>
+        <input type="text" id="publisher" name="publisher"
+               placeholder="e.g. MIT Press"
+               value="{{ form_data.get('publisher', '') }}">
+      </div>
+
+      <div class="form-group">
+        <label for="year">Publication Year</label>
+        <input type="number" id="year" name="year" min="1000" max="2100"
+               placeholder="e.g. 2022"
+               value="{{ form_data.get('year', '') }}">
+      </div>
+
+      <div class="form-group">
+        <label for="quantity">Total Copies *</label>
+        <input type="number" id="quantity" name="quantity" min="1" required
+               placeholder="e.g. 5"
+               value="{{ form_data.get('quantity', '1') }}">
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-gold">＋ Add Book</button>
+      <a href="{{ url_for('book_list') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

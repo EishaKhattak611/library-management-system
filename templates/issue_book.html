@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Issue Book – Library MS{% endblock %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+  /* Make the search bar match your custom theme */
+  .select2-container .select2-selection--single {
+    height: 44px;
+    border: 1.5px solid #d8c8d8;
+    border-radius: 7px;
+    background: #fdf8fc;
+  }
+  .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 42px;
+    padding-left: .9rem;
+    color: var(--text-dark);
+  }
+  .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 42px;
+  }
+</style>
+
+<div class="page-header">
+  <h1 class="page-title">Issue <span>Book</span></h1>
+  <a href="{{ url_for('issue_list') }}" class="btn btn-outline">← Back to Issued Books</a>
+</div>
+
+<div class="card">
+  <form method="POST" action="{{ url_for('issue_book') }}">
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label for="member_id">Member *</label>
+        <select id="member_id" name="member_id" required style="width: 100%;">
+          {% if form_data.get('member_id') %}
+             <option value="{{ form_data.get('member_id') }}" selected>Selected Member #{{ form_data.get('member_id') }}</option>
+          {% endif %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="book_id">Book Title *</label>
+        <select id="book_id" name="book_id" required style="width: 100%;">
+          {% if form_data.get('book_id') %}
+             <option value="{{ form_data.get('book_id') }}" selected>Selected Book #{{ form_data.get('book_id') }}</option>
+          {% endif %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="issue_date">Issue Date *</label>
+        <input type="date" id="issue_date" name="issue_date" required value="{{ form_data.get('issue_date') }}">
+      </div>
+
+      <div class="form-group">
+        <label for="due_date">Due Date *</label>
+        <input type="date" id="due_date" name="due_date" required value="{{ form_data.get('due_date') }}">
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-gold">✓ Issue Book</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+  $(document).ready(function() {
+      // 1. Initialize the Book Search
+      $('#book_id').select2({
+          placeholder: "— Start typing book title —",
+          minimumInputLength: 2,
+          ajax: {
+              url: '/api/books/search',
+              dataType: 'json',
+              delay: 250,
+              data: function (params) {
+                  return { q: params.term };
+              },
+              processResults: function (data) {
+                  return { results: data.results };
+              }
+          }
+      });
+
+      // 2. Initialize the Member Search
+      $('#member_id').select2({
+          placeholder: "— Type Name, Email, or Phone —",
+          minimumInputLength: 2,
+          ajax: {
+              url: '/api/members/search',
+              dataType: 'json',
+              delay: 250,
+              data: function (params) {
+                  return { q: params.term };
+              },
+              processResults: function (data) {
+                  return { results: data.results };
+              }
+          }
+      });
+  });
+</script>
+{% endblock %}

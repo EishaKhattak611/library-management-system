@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ member.name }} – Library MS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><span>Member</span> Details</h1>
+  <div style="display:flex;gap:.75rem;">
+    <a href="{{ url_for('edit_member', member_id=member.member_id) }}" class="btn btn-gold">Edit</a>
+    <a href="{{ url_for('member_list') }}" class="btn btn-outline">← All Members</a>
+  </div>
+</div>
+
+<div class="card">
+  <div style="margin-bottom:1.5rem;">
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.6rem;">{{ member.name }}</h2>
+    <p style="color:#888;margin-top:.3rem;">Member ID: #{{ member.member_id }}</p>
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-item">
+      <span class="detail-label">Email</span>
+      <span class="detail-value">{{ member.email }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Phone</span>
+      <span class="detail-value">{{ member.phone or '—' }}</span>
+    </div>
+    <div class="detail-item full">
+      <span class="detail-label">Address</span>
+      <span class="detail-value">{{ member.address or '—' }}</span>
+    </div>
+  </div>
+
+  <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--cream2);display:flex;gap:.75rem;">
+    <a href="{{ url_for('edit_member', member_id=member.member_id) }}" class="btn btn-primary">Edit Member</a>
+    <button class="btn btn-danger"
+            onclick="document.getElementById('deleteModal').classList.add('open')">
+      Remove Member
+    </button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="deleteModal">
+  <div class="modal">
+    <div class="modal-icon">🗑️</div>
+    <h3>Remove Member?</h3>
+    <p>Are you sure you want to remove<br><strong>"{{ member.name }}"</strong>?<br>This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline"
+              onclick="document.getElementById('deleteModal').classList.remove('open')">
+        No, Cancel
+      </button>
+      <form method="POST" action="{{ url_for('delete_member', member_id=member.member_id) }}">
+        <button type="submit" class="btn btn-danger">Yes, Remove</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

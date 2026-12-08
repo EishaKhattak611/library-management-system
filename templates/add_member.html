@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Add Member – Library MS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Add <span>New Member</span></h1>
+  <a href="{{ url_for('member_list') }}" class="btn btn-outline">← Back to Members</a>
+</div>
+
+<div class="card">
+  <form method="POST" action="{{ url_for('add_member') }}">
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <label for="name">Full Name *</label>
+        <input type="text" id="name" name="name" required
+               placeholder="e.g. Eisha Abdullah"
+               value="{{ form_data.get('name', '') }}">
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address *</label>
+        <input type="text" id="email" name="email" required
+               placeholder="e.g. eisha@gmail.com"
+               value="{{ form_data.get('email', '') }}">
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="text" id="phone" name="phone"
+               placeholder="e.g. 0300-1234567"
+               value="{{ form_data.get('phone', '') }}">
+      </div>
+
+      <div class="form-group full">
+        <label for="address">Address</label>
+        <input type="text" id="address" name="address"
+               placeholder="e.g. House 12, Street 4, Peshawar"
+               value="{{ form_data.get('address', '') }}">
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-gold">＋ Add Member</button>
+      <a href="{{ url_for('member_list') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

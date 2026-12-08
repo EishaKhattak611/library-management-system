@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Members – Library MS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Library <span>Members</span></h1>
+  <a href="{{ url_for('add_member') }}" class="btn btn-gold">＋ Add New Member</a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Address</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for member in members.items %}
+        <tr>
+          <td>{{ member.member_id }}</td>
+          <td class="td-title">
+            <a href="{{ url_for('member_detail', member_id=member.member_id) }}"
+               style="color:var(--text-dark);text-decoration:none;">
+              {{ member.name }}
+            </a>
+          </td>
+          <td>{{ member.email }}</td>
+          <td>{{ member.phone or '—' }}</td>
+          <td>{{ member.address or '—' }}</td>
+          <td>
+            <div class="actions">
+              <a href="{{ url_for('member_detail', member_id=member.member_id) }}" class="btn btn-outline btn-sm">View</a>
+              <a href="{{ url_for('edit_member', member_id=member.member_id) }}" class="btn btn-primary btn-sm">Edit</a>
+              <button class="btn btn-danger btn-sm"
+                      onclick="openDeleteModal('{{ member.member_id }}', '{{ member.name|replace("'","\\'")|e }}')">
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" style="text-align:center;padding:2rem;color:#aaa;">
+            No members registered yet.
+            <a href="{{ url_for('add_member') }}">Add the first one →</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if members.pages > 1 %}
+  <div class="pagination">
+    {% if members.has_prev %}
+      <a href="{{ url_for('member_list', page=members.prev_num) }}">‹ Prev</a>
+    {% endif %}
+    {% for p in members.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if p %}
+        {% if p == members.page %}
+          <span class="current">{{ p }}</span>
+        {% else %}
+          <a href="{{ url_for('member_list', page=p) }}">{{ p }}</a>
+        {% endif %}
+      {% else %}
+        <span>…</span>
+      {% endif %}
+    {% endfor %}
+    {% if members.has_next %}
+      <a href="{{ url_for('member_list', page=members.next_num) }}">Next ›</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="modal-backdrop" id="deleteModal">
+  <div class="modal">
+    <div class="modal-icon">🗑️</div>
+    <h3>Remove Member?</h3>
+    <p id="deleteModalMsg">Are you sure you want to remove this member?<br>This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeDeleteModal()">No, Cancel</button>
+      <form id="deleteForm" method="POST">
+        <button type="submit" class="btn btn-danger">Yes, Remove</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function openDeleteModal(id, name) {
+    document.getElementById('deleteModalMsg').innerHTML =
+      `Are you sure you want to remove<br><strong>"${name}"</strong>?<br>This action cannot be undone.`;
+    document.getElementById('deleteForm').action = `/members/delete/${id}`;
+    document.getElementById('deleteModal').classList.add('open');
+  }
+  function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.remove('open');
+  }
+  document.getElementById('deleteModal').addEventListener('click', function(e){
+    if (e.target === this) closeDeleteModal();
+  });
+</script>
+{% endblock %}

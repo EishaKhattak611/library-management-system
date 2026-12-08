@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Search Books – Library MS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Search <span>Books</span></h1>
+  <a href="{{ url_for('book_list') }}" class="btn btn-outline">← All Books</a>
+</div>
+
+<div class="card" style="margin-bottom:1.5rem;">
+  <form method="GET" action="{{ url_for('search_books') }}">
+    <div class="search-bar">
+      <select name="field" class="search-field">
+        <option value="all"      {% if field=='all'      %}selected{% endif %}>All Fields</option>
+        <option value="title"    {% if field=='title'    %}selected{% endif %}>Title</option>
+        <option value="author"   {% if field=='author'   %}selected{% endif %}>Author</option>
+        <option value="category" {% if field=='category' %}selected{% endif %}>Category</option>
+        <option value="isbn"     {% if field=='isbn'     %}selected{% endif %}>ISBN</option>
+      </select>
+
+      <div class="search-input-wrap">
+        <input type="text" name="q"
+               placeholder="e.g. Data Structures, Knuth, Computer Science..."
+               value="{{ query }}" autofocus>
+        <button type="submit" class="btn btn-gold">🔍 Search</button>
+      </div>
+
+      {% if query %}
+        <a href="{{ url_for('search_books') }}" class="btn btn-outline">✕ Clear</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+{% if query %}
+  {% if books and books.total > 0 %}
+    <p style="margin-bottom:1rem;color:#555;font-size:.9rem;">
+      Found <strong>{{ books.total }}</strong> result{{ 's' if books.total != 1 }} for
+      "<strong>{{ query }}</strong>"
+      {% if field != 'all' %}in <em>{{ field }}</em>{% endif %}
+    </p>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Title ID</th>
+              <th>Title</th>
+              <th>Author</th>
+              <th>Category</th>
+              <th>ISBN</th>
+              <th>Year</th>
+              <th>Available</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for book in books.items %}
+            <tr>
+              <td>{{ book.title_id }}</td>
+              <td class="td-title">{{ book.title }}</td>
+              <td>{{ book.author }}</td>
+              <td>{{ book.category }}</td>
+              <td style="font-size:.83rem;color:#888;">{{ book.isbn }}</td>
+              <td>{{ book.year or '—' }}</td>
+              <td>
+                {% if book.available_copies == 0 %}
+                  <span class="badge badge-unavailable">0 / {{ book.total_copies }}</span>
+                {% else %}
+                  <span class="badge badge-available">{{ book.available_copies }} / {{ book.total_copies }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="actions">
+                  <a href="{{ url_for('book_detail', title_id=book.title_id) }}" class="btn btn-outline btn-sm">View</a>
+                  <a href="{{ url_for('edit_book', title_id=book.title_id) }}" class="btn btn-primary btn-sm">Edit</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if books.pages > 1 %}
+      <div class="pagination">
+        {% if books.has_prev %}
+          <a href="{{ url_for('search_books', q=query, field=field, page=books.prev_num) }}">‹ Prev</a>
+        {% endif %}
+        {% for p in books.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+          {% if p %}
+            {% if p == books.page %}
+              <span class="current">{{ p }}</span>
+            {% else %}
+              <a href="{{ url_for('search_books', q=query, field=field, page=p) }}">{{ p }}</a>
+            {% endif %}
+          {% else %}
+            <span>…</span>
+          {% endif %}
+        {% endfor %}
+        {% if books.has_next %}
+          <a href="{{ url_for('search_books', q=query, field=field, page=books.next_num) }}">Next ›</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+  {% else %}
+    <div style="text-align:center;padding:3rem;color:#aaa;">
+      <div style="font-size:3rem;margin-bottom:1rem;">🔍</div>
+      <p style="font-size:1rem;">No books found for "<strong style="color:#555">{{ query }}</strong>".</p>
+      <p style="font-size:.88rem;margin-top:.5rem;">Try a different keyword or search field.</p>
+    </div>
+  {% endif %}
+
+{% else %}
+  <div style="text-align:center;padding:3rem;color:#aaa;">
+    <div style="font-size:3rem;margin-bottom:1rem;">📖</div>
+    <p>Enter a keyword above to search the library catalogue.</p>
+  </div>
+{% endif %}
+
+{% endblock %}

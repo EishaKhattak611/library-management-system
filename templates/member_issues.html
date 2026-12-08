@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ member.name }} – Borrowing History{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><span>{{ member.name }}</span>'s History</h1>
+  <a href="{{ url_for('member_list') }}" class="btn btn-outline">← All Members</a>
+</div>
+
+{% set overdue_count = issues | selectattr('status', 'equalto', 'issued') | selectattr('is_overdue') | list | length %}
+{% if overdue_count > 0 %}
+<div class="flash error" style="margin-bottom:1.5rem;">
+  ⚠ This member has {{ overdue_count }} overdue book{{ 's' if overdue_count > 1 }}. They cannot borrow new books until returned.
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Book Title</th>
+          <th>Copy ID</th>
+          <th>Issue Date</th>
+          <th>Due Date</th>
+          <th>Return Date</th>
+          <th>Fine</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for issue in issues %}
+        {% set fine = issue.calculate_fine() %}
+        <tr>
+          <td>{{ issue.issue_id }}</td>
+
+          <td class="td-title">{{ issue.copy.title_info.title }}</td>
+
+          <td><span style="font-family:monospace;color:var(--mystic3);">#{{ issue.copy_id }}</span></td>
+
+          <td>{{ issue.issue_date.strftime('%d %b %Y') }}</td>
+          <td>
+            {% if issue.is_overdue() %}
+              <span style="color:var(--red);font-weight:600;">
+                {{ issue.due_date.strftime('%d %b %Y') }} ⚠ Overdue
+              </span>
+            {% else %}
+              {{ issue.due_date.strftime('%d %b %Y') }}
+            {% endif %}
+          </td>
+          <td>{{ issue.return_date.strftime('%d %b %Y') if issue.return_date else '—' }}</td>
+          <td>
+            {% if fine > 0 %}
+              {% if issue.fine_paid %}
+                <span class="badge badge-available">Rs. {{ fine }} Paid</span>
+              {% else %}
+                <span class="badge badge-unavailable">Rs. {{ fine }} Due</span>
+              {% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if issue.status == 'returned' %}
+              <span class="badge badge-available">Returned</span>
+            {% elif issue.is_overdue() %}
+              <span class="badge badge-unavailable">Overdue</span>
+            {% else %}
+              <span class="badge badge-low">Issued</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" style="text-align:center;padding:2rem;color:#aaa;">
+            This member has no borrowing history yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
